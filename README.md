@@ -262,10 +262,19 @@ Last run: `<<FILL: e.g. 24 passed in 3.1s>>` on `<<FILL: Python version / OS>>`.
 
 This repository contains and processes **synthetic dummy data only**.
 
+<<<<<<< HEAD
 - No real runner, customer, phone, photo, shop, or GPS information is used, stored, or derived.
 - Phone numbers and photo hashes are generated tokens, not hashed real values.
 - The committed `entries.csv` is safe to publish and contains no personal data.
 - No credentials, API keys, or paid external services are used anywhere in the project.
+=======
+## Documentation
+
+- [Project case study](CASE_STUDY.md)
+- [Complete project prompt](PROJECT_PROMPT.md)
+
+## Version roadmap
+>>>>>>> 9ced728 (Update Field Data Quality Checker)
 
 ---
 
@@ -303,7 +312,6 @@ This repository contains and processes **synthetic dummy data only**.
 ## Documentation
 
 - **[Case study](CASE_STUDY.md)** — problem, approach, results, limitations, business value, resume bullet, interview answer
-- **[Project prompt](PROJECT_PROMPT.md)** — the full specification, including teaching process and constraints
 - **Exploration notebook** — `quality_checker.ipynb`
 
 ---
