@@ -192,10 +192,3 @@ Planned enhancements include:
 - SQLite persistence
 - API and integration tests
 
-## 13. Resume bullet
-
-Built a Streamlit dashboard that processes 1,000 synthetic field entries through four Pandas/NumPy quality rules, calculates a 0-100 risk score, and identifies 80 suspicious entries for review with 66.7% precision and 100% recall.
-
-## 14. Interview answer
-
-I built a synthetic field data quality checker to demonstrate how analysts can turn inconsistent operational data into a prioritized QA workflow. I generated 1,000 records, calculated GPS distance with Haversine, added duplicate-photo, duplicate-phone, and short-duration checks, and assigned weighted risk points. I then exposed the sorted review queue in Streamlit and measured precision and recall against known labels. The project achieved 66.7% precision and 100% recall on its synthetic dataset. I used it to demonstrate that automation can reduce manual screening but should still route uncertain cases to human review.

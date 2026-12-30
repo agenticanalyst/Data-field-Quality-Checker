@@ -311,7 +311,7 @@ This repository contains and processes **synthetic dummy data only**.
 
 ## Documentation
 
-- **[Case study](CASE_STUDY.md)** — problem, approach, results, limitations, business value, resume bullet, interview answer
+- **[Case study](CASE_STUDY.md)** — problem, approach, results, limitations, and business value
 - **Exploration notebook** — `quality_checker.ipynb`
 
 ---
@@ -324,8 +324,5 @@ This repository contains and processes **synthetic dummy data only**.
 
 ## Author
 
-**`<<YOUR NAME>>`**
+**Saurabh Sen**
 Data analyst internship portfolio · Indore, India
-`<<email>>` · [LinkedIn](`<<url>>`) · [GitHub](`<<url>>`)
-
-*Built as an independent portfolio project. Not affiliated with, endorsed by, or based on data from any company.*
