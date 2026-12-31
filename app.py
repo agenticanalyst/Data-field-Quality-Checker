@@ -28,7 +28,33 @@ if uploaded_file is None:
     st.stop()
 
 with st.spinner("Checking field entries..."):
-    result = check(load_entries(uploaded_file))
+    entries = load_entries(uploaded_file)
+    required_columns = [
+        "entry_id",
+        "runner_id",
+        "shop_name",
+        "shop_lat",
+        "shop_lon",
+        "submit_lat",
+        "submit_lon",
+        "duration_sec",
+        "phone",
+        "photo_hash",
+    ]
+    missing_columns = [
+        column for column in required_columns if column not in entries.columns
+    ]
+    if missing_columns:
+        st.error(
+            "Cannot check this CSV. Missing required column"
+            + ("s" if len(missing_columns) > 1 else "")
+            + ": "
+            + ", ".join(missing_columns),
+            icon=":material/error:",
+        )
+        st.stop()
+
+    result = check(entries)
 
 flagged = result[result["risk_score"] > 0].sort_values(
     "risk_score", ascending=False
@@ -37,19 +63,20 @@ flagged = result[result["risk_score"] > 0].sort_values(
 with st.container(horizontal=True):
     st.metric("Total entries", len(result), border=True)
     st.metric("Flagged entries", len(flagged), border=True)
-    st.metric("Known bad entries", int(result["is_bad"].sum()), border=True)
+    if "is_bad" in result.columns:
+        st.metric("Known bad entries", int(result["is_bad"].sum()), border=True)
 
-true_positives = int(flagged["is_bad"].sum())
-precision = (true_positives / len(flagged) * 100) if len(flagged) else 0
-recall = (
-    true_positives / int(result["is_bad"].sum())
-    if result["is_bad"].sum()
-    else 0
-)
-st.caption(
-    f"Evaluation on the synthetic labels: "
-    f"precision {precision:.1f}% and recall {recall * 100:.1f}%"
-)
+if "is_bad" in result.columns:
+    true_positives = int(flagged["is_bad"].sum())
+    precision = (
+        (true_positives / len(flagged) * 100) if len(flagged) else 0
+    )
+    known_bad = int(result["is_bad"].sum())
+    recall = (true_positives / known_bad * 100) if known_bad else 0
+    st.caption(
+        f"Evaluation on the synthetic labels: "
+        f"precision {precision:.1f}% and recall {recall:.1f}%"
+    )
 
 runner_counts = flagged["runner_id"].value_counts().sort_index()
 chart_data = pd.DataFrame(

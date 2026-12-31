@@ -92,7 +92,7 @@ Any entry with **at least one** triggered rule enters the review queue. Points a
 `app.py` is a single-page Streamlit app:
 
 - **CSV upload** with schema validation and a friendly error if required columns are missing.
-- **KPI cards** — total entries, entries flagged, flagged rate, mean risk score, precision, recall (when `is_bad` is present).
+- **KPI cards** — total entries, entries flagged, and known bad entries (when `is_bad` is present).
 - **Runner-level chart** — flagged entries per runner, sorted, so a reviewer can see whether problems cluster on a few agents.
 - **Review table** — sorted by `risk_score` descending, with the triggered rule columns visible, so the queue is self-explaining.
 - **Download** — flagged entries as CSV for hand-off to a reviewer or a spreadsheet workflow.
@@ -112,12 +112,12 @@ recall    = true positives / all genuinely bad entries
 
 | Metric | Result on the synthetic dataset |
 |---|---|
-| Flagged entries | `<<FILL: e.g. 96>>` |
-| True positives | `<<FILL>>` |
-| Precision | `<<FILL: e.g. 83%>>` |
-| Recall | `<<FILL: e.g. 94%>>` |
+| Flagged entries | `120` |
+| True positives | `80` |
+| Precision | `66.7%` |
+| Recall | `100%` |
 
-**Reproduce:** `python generate_data.py` (fixed seed) then `python -m pytest` and read the metrics printed by the generator/notebook.
+**Reproduce:** `python generate_data.py` (fixed seed), then use `checker.py` and `is_bad` to calculate the metrics above.
 
 > ⚠️ **These numbers describe how well the rules reconstruct *my own* synthetic labels. They say nothing about real-world performance and must not be read as a company benchmark.** Real submissions would have far more benign explanations for every rule.
 
@@ -135,7 +135,7 @@ recall    = true positives / all genuinely bad entries
 | `runner_id` | `generate_data.py` | `app.py` | Groups entries for the runner-level flag chart |
 | `shop_name` | `generate_data.py` | `checker.py` (`dup_phone`) | Detects one phone mapped to multiple shops |
 | `shop_lat`, `shop_lon` | `generate_data.py` | `checker.py` (`far_gps`) | "True" shop location |
-| `submitted_lat`, `submitted_lon` | `generate_data.py` | `checker.py` (`far_gps`) | GPS captured by the agent at submission |
+| `submit_lat`, `submit_lon` | `generate_data.py` | `checker.py` (`far_gps`) | GPS captured by the agent at submission |
 | `gps_distance_m` | `checker.py` | `app.py` | Great-circle distance in metres, compared to the 200 m threshold |
 | `duration_sec` | `generate_data.py` | `checker.py` (`too_fast`) | Time spent on the survey; compared to 60 s |
 | `phone` | `generate_data.py` | `checker.py` (`dup_phone`) | Placeholder phone token, not a real number |
@@ -210,6 +210,43 @@ python generate_data.py
 
 This writes (or refreshes) `entries.csv` deterministically from a fixed seed.
 
+
+## Architecture
+ 
+```mermaid
+flowchart LR
+    G["generate_data.py<br/>synthetic data"] --> C[("CSV file")]
+    C --> U
+ 
+    subgraph APP["app.py · Streamlit"]
+        U["Upload"] --> V{"Required<br/>columns?"}
+    end
+ 
+    V -- No --> E["Error message"]
+    V -- Yes --> R
+ 
+    subgraph ENGINE["checker.py · rule engine"]
+        R["Input rows"] --> R1["Duplicate photo · 40"]
+        R --> R2["Distant GPS · 25"]
+        R --> R3["Fast survey · 20"]
+        R --> R4["Shared phone · 15"]
+        R1 & R2 & R3 & R4 --> S["Risk score 0–100"]
+    end
+ 
+    S --> Q["Ranked review queue"]
+    S --> M["Metrics and runner chart"]
+    Q --> D["Download flagged CSV"]
+    Q --> H(["Human reviewer decides"])
+```
+ 
+**Design choices**
+ 
+- **Rules are separate from the interface**, so they can be tested on their own and reused behind an API later.
+- **Every score is explainable**, because the reviewer sees which rules fired.
+- **A person makes the final call.** The tool only sets the review order.
+- **The evaluation label is never a rule input.** `is_bad` is used only to measure results.
+ 
+
 ### 4. Start the dashboard
 
 ```powershell
@@ -232,10 +269,10 @@ python -m pytest
 
 | File | What it verifies |
 |---|---|
-| `tests/test_checker.py` | Duplicate photo hash flagged only when it repeats; GPS distance computed correctly and thresholded at exactly 200 m; `< 60 s` boundary; duplicate phone flagged only across *different* shop names (same shop, same phone is allowed); risk score is the correct weighted sum and caps at 100; precision/recall maths on a hand-built confusion case. |
-| `tests/test_app.py` | Streamlit `AppTest` drives the upload flow: missing-column CSV is rejected with a message, a valid CSV renders KPI metrics, the review table is sorted by `risk_score` descending, and the flagged-CSV download is produced. |
+| `tests/test_checker.py` | Duplicate photo repeats; GPS > 200 m; `< 60 s` boundary; duplicate phone across different shops only; same shop + same phone is not flagged. |
+| `tests/test_app.py` | Streamlit `AppTest` startup and uploads; missing-column CSV is rejected and stopped; upload without `is_bad` hides known-bad and evaluation metrics. |
 
-Last run: `<<FILL: e.g. 24 passed in 3.1s>>` on `<<FILL: Python version / OS>>`.
+Last run: `10 passed in 1.26s` on `Python 3.14.0 / Windows`.
 
 ---
 
@@ -262,17 +299,10 @@ Last run: `<<FILL: e.g. 24 passed in 3.1s>>` on `<<FILL: Python version / OS>>`.
 
 This repository contains and processes **synthetic dummy data only**.
 
-<<<<<<< HEAD
 - No real runner, customer, phone, photo, shop, or GPS information is used, stored, or derived.
 - Phone numbers and photo hashes are generated tokens, not hashed real values.
 - The committed `entries.csv` is safe to publish and contains no personal data.
 - No credentials, API keys, or paid external services are used anywhere in the project.
-=======
-## Documentation
-
-- [Project case study](CASE_STUDY.md)
-## Version roadmap
->>>>>>> 9ced728 (Update Field Data Quality Checker)
 
 ---
 

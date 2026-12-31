@@ -122,10 +122,10 @@ The Streamlit application provides:
 - CSV upload
 - Total-entry metric
 - Flagged-entry metric
-- Known-bad metric
-- Precision and recall summary
+- Known-bad metric when `is_bad` is uploaded
+- Precision and recall summary when `is_bad` is uploaded
 - Runner-level flagged-entry chart
-- Sortable review table
+- Review table
 - Risk score progress display
 - Downloadable flagged CSV
 
@@ -153,7 +153,7 @@ Pytest tests cover:
 - The Streamlit app startup
 - CSV upload and review-table rendering
 
-Current test status: **3 tests passed**.
+Current test status: **10 tests passed**.
 
 ## 10. Business value
 
