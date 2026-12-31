@@ -271,8 +271,6 @@ This repository contains and processes **synthetic dummy data only**.
 ## Documentation
 
 - [Project case study](CASE_STUDY.md)
-- [Complete project prompt](PROJECT_PROMPT.md)
-
 ## Version roadmap
 >>>>>>> 9ced728 (Update Field Data Quality Checker)
 
@@ -326,3 +324,4 @@ This repository contains and processes **synthetic dummy data only**.
 
 **Saurabh Sen**
 Data analyst internship portfolio · Indore, India
+"# Data-field-Quality-Checker" 

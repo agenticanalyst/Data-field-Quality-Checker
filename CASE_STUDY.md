@@ -6,7 +6,6 @@ Field-based survey operations can generate a high volume of entries. Teams need 
 
 In this hypothetical portfolio scenario, a field operations team receives 1,000 runner entries. Only dummy data is used. The project estimates how rule-based checks can create a manageable review queue and surface suspicious entries.
 
-> This is an independent learning project. It does not claim that Anaxee Digital Runners uses these rules or has the displayed data-quality problem.
 
 ## 2. X-Y-Z summary
 
