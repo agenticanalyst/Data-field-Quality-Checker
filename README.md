@@ -56,6 +56,41 @@ entries (seed=42)         score 0–100                KPI metrics
 
 Each stage is a separate, importable module with no global state, so the rules can be tested without touching the UI and the UI can be tested without regenerating data.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    G["generate_data.py<br/>synthetic data"] --> C[("CSV file")]
+    C --> U
+
+    subgraph APP["app.py · Streamlit"]
+        U["Upload"] --> V{"Required<br/>columns?"}
+    end
+
+    V -- No --> E["Error message"]
+    V -- Yes --> R
+
+    subgraph ENGINE["checker.py · rule engine"]
+        R["Input rows"] --> R1["Duplicate photo · 40"]
+        R --> R2["Distant GPS · 25"]
+        R --> R3["Fast survey · 20"]
+        R --> R4["Shared phone · 15"]
+        R1 & R2 & R3 & R4 --> S["Risk score 0–100"]
+    end
+
+    S --> Q["Ranked review queue"]
+    S --> M["Metrics and runner chart"]
+    Q --> D["Download flagged CSV"]
+    Q --> H(["Human reviewer decides"])
+```
+
+**Design choices**
+
+- **Rules are separate from the interface**, so they can be tested on their own and reused behind an API later.
+- **Every score is explainable**, because the reviewer sees which rules fired.
+- **A person makes the final call.** The tool only sets the review order.
+- **The evaluation label is never a rule input.** `is_bad` is used only to measure results.
+
 ---
 
 ## Quality rules
@@ -210,42 +245,6 @@ python generate_data.py
 
 This writes (or refreshes) `entries.csv` deterministically from a fixed seed.
 
-
-## Architecture
- 
-```mermaid
-flowchart LR
-    G["generate_data.py<br/>synthetic data"] --> C[("CSV file")]
-    C --> U
- 
-    subgraph APP["app.py · Streamlit"]
-        U["Upload"] --> V{"Required<br/>columns?"}
-    end
- 
-    V -- No --> E["Error message"]
-    V -- Yes --> R
- 
-    subgraph ENGINE["checker.py · rule engine"]
-        R["Input rows"] --> R1["Duplicate photo · 40"]
-        R --> R2["Distant GPS · 25"]
-        R --> R3["Fast survey · 20"]
-        R --> R4["Shared phone · 15"]
-        R1 & R2 & R3 & R4 --> S["Risk score 0–100"]
-    end
- 
-    S --> Q["Ranked review queue"]
-    S --> M["Metrics and runner chart"]
-    Q --> D["Download flagged CSV"]
-    Q --> H(["Human reviewer decides"])
-```
- 
-**Design choices**
- 
-- **Rules are separate from the interface**, so they can be tested on their own and reused behind an API later.
-- **Every score is explainable**, because the reviewer sees which rules fired.
-- **A person makes the final call.** The tool only sets the review order.
-- **The evaluation label is never a rule input.** `is_bad` is used only to measure results.
- 
 
 ### 4. Start the dashboard
 
